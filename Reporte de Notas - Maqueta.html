@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Notas registradas (Subnotas) - Maqueta</title>
+  <!-- Estilos CSS en un solo archivo para replicar fielmente el reporte -->
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 12px;
+      color: #000000;
+      background-color: #ffffff;
+      margin: 0;
+      padding: 20px 28px;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .page-container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    /* Encabezado superior con logo SVG, título y fecha */
+    .header {
+      display: grid;
+      grid-template-columns: 160px 1fr 220px;
+      align-items: start;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .logo-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 110px;
+    }
+
+    .logo-text {
+      font-size: 9px;
+      font-weight: bold;
+      text-align: center;
+      line-height: 1.1;
+      margin-top: 2px;
+      color: #222;
+    }
+
+    .logo-text strong {
+      display: block;
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: -0.3px;
+      color: #111;
+    }
+
+    .header-center {
+      text-align: center;
+      padding-top: 10px;
+    }
+
+    .university-name {
+      font-size: 13px;
+      font-weight: normal;
+      letter-spacing: 0.3px;
+      margin-bottom: 36px;
+    }
+
+    .report-title {
+      font-size: 12px;
+      font-weight: normal;
+    }
+
+    .header-right {
+      text-align: center;
+      padding-top: 28px;
+      font-size: 11.5px;
+      line-height: 1.25;
+    }
+
+    /* Bloque de metadatos del estudiante */
+    .meta-section {
+      display: grid;
+      grid-template-columns: 44% 56%;
+      row-gap: 4px;
+      column-gap: 16px;
+      margin-top: 10px;
+      margin-bottom: 22px;
+      font-size: 11.5px;
+    }
+
+    .meta-row {
+      display: flex;
+      align-items: baseline;
+    }
+
+    .meta-label {
+      width: 82px;
+      font-weight: bold;
+      flex-shrink: 0;
+    }
+
+    .meta-code-right {
+      font-size: 11px;
+      padding-left: 8px;
+    }
+
+    .meta-code-right.stacked {
+      line-height: 1.2;
+    }
+
+    /* Contenedor con scroll horizontal suave en móviles */
+    .table-wrapper {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    /* Tabla principal de notas */
+    table.grades-table {
+      width: 100%;
+      border-collapse: collapse;
+      border: 2px solid #000000;
+      font-size: 11.5px;
+      background-color: #ffffff;
+    }
+
+    table.grades-table th,
+    table.grades-table td {
+      border: 1px solid #000000;
+      padding: 2px 6px;
+      vertical-align: middle;
+      line-height: 1.25;
+    }
+
+    table.grades-table thead th {
+      font-weight: bold;
+      text-align: center;
+      padding: 6px 6px;
+      border-bottom: 1.5px solid #000000;
+      background-color: #ffffff;
+      white-space: nowrap;
+    }
+
+    .col-cod {
+      width: 9%;
+      text-align: center;
+    }
+
+    .col-asig {
+      width: 24%;
+      text-align: left;
+    }
+
+    .col-grupo {
+      width: 7%;
+      text-align: center;
+    }
+
+    .col-nombre {
+      width: 39%;
+      text-align: left;
+    }
+
+    .col-nota {
+      width: 6.5%;
+      text-align: center;
+    }
+
+    .col-fallas {
+      width: 6%;
+      text-align: center;
+    }
+
+    .col-def {
+      width: 4%;
+      text-align: center;
+    }
+
+    .col-tot-fall {
+      width: 4.5%;
+      text-align: center;
+      white-space: normal;
+    }
+
+    /* Sombreado gris para filas de subtotales */
+    .subtotal {
+      background-color: #d9d9d9;
+    }
+
+    /* Sangrías jerárquicas para subnotas */
+    .lvl-0 {
+      padding-left: 4px !important;
+    }
+
+    .lvl-1 {
+      padding-left: 16px !important;
+    }
+
+    .lvl-2 {
+      padding-left: 30px !important;
+    }
+
+    /* Nota legal inferior en rojo */
+    .footer-note {
+      margin-top: 42px;
+      color: #ff0000;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.1px;
+    }
+
+    /* Ajustes para dispositivos móviles y pantallas pequeñas */
+    @media (max-width: 768px) {
+      body {
+        padding: 12px;
+      }
+
+      .header {
+        grid-template-columns: 1fr;
+        text-align: center;
+        justify-items: center;
+      }
+
+      .header-center {
+        padding-top: 0;
+      }
+
+      .university-name {
+        margin-bottom: 12px;
+      }
+
+      .header-right {
+        padding-top: 0;
+      }
+
+      .meta-section {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Optimización para impresión / exportar a PDF */
+    @media print {
+      body {
+        padding: 10px 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-container">
+    <!-- Encabezado institucional -->
+    <header class="header">
+      <div class="logo-box">
+        <!-- Emblema SVG estilizado en lugar de imagen externa -->
+        <svg width="56" height="62" viewBox="0 0 60 66" xmlns="http://www.w3.org/2000/svg" aria-label="Logo institucional">
+          <defs>
+            <linearGradient id="shieldGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#8b1d2c" />
+              <stop offset="50%" stop-color="#2c3e66" />
+              <stop offset="100%" stop-color="#4e586e" />
+            </linearGradient>
+          </defs>
+          <path d="M8,6 L52,6 L52,32 C52,48 30,60 30,60 C30,60 8,48 8,32 Z" fill="url(#shieldGrad)" stroke="#d1d5db" stroke-width="1.5" />
+          <path d="M24,14 C20,14 17,18 17,22 C17,28 24,31 24,36 C24,41 18,45 16,45" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" />
+          <line x1="33" y1="14" x2="33" y2="48" stroke="#ffffff" stroke-width="3" stroke-linecap="round" />
+          <line x1="25" y1="26" x2="41" y2="26" stroke="#ffffff" stroke-width="3" stroke-linecap="round" />
+        </svg>
+        <div class="logo-text">
+          Universidad Católica
+          <strong>San Pablo</strong>
+        </div>
+      </div>
+
+      <div class="header-center">
+        <div class="university-name">UNIVERSIDAD CATOLICA SAN PABLO</div>
+        <div class="report-title">Notas registradas (Subnotas)</div>
+      </div>
+
+      <div class="header-right">
+        <div>23 de diciembre de 2026</div>
+        <div>23:47:52</div>
+      </div>
+    </header>
+
+    <!-- Metadatos del programa y estudiante -->
+    <section class="meta-section">
+      <div class="meta-row">
+        <span class="meta-label"></span>
+        <span></span>
+      </div>
+      <div class="meta-row">
+        <span class="meta-code-right">NOTR29_GWT</span>
+      </div>
+
+      <div class="meta-row">
+        <span class="meta-label">Programa:</span>
+        <span>17 &nbsp;&nbsp;INGENIERÍA CIVIL</span>
+      </div>
+      <div class="meta-row"></div>
+
+      <div class="meta-row">
+        <span class="meta-label">Pensum:</span>
+        <span>65</span>
+      </div>
+      <div class="meta-row"></div>
+
+      <div class="meta-row">
+        <span class="meta-label">Periodo:</span>
+        <span>20262 - 2026-02</span>
+      </div>
+      <div class="meta-row"></div>
+
+      <div class="meta-row">
+        <span class="meta-label">Estudiante:</span>
+        <span>72705423 &nbsp;&nbsp;&nbsp;GOMEZ VILCA MAURO ELI</span>
+      </div>
+      <div class="meta-row">
+        <span class="meta-code-right stacked">262-17-<br />75007</span>
+      </div>
+    </section>
+
+    <!-- Tabla principal de notas con celdas combinadas (rowspan) -->
+    <div class="table-wrapper">
+      <table class="grades-table">
+        <thead>
+          <tr>
+            <th class="col-cod">COD. ASIGNATURA</th>
+            <th class="col-asig" style="text-align: center;">ASIGNATURA</th>
+            <th class="col-grupo">GRUPO</th>
+            <th class="col-nombre" style="text-align: center;">NOMBRE DE LA NOTA</th>
+            <th class="col-nota">NOTA</th>
+            <th class="col-fallas">FALLAS</th>
+            <th class="col-def">DEF</th>
+            <th class="col-tot-fall">TOT<br />FALL</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- Curso 1: 2108 | Física I | TOT FALL: 6 -->
+          <tr>
+            <td class="col-cod" rowspan="13">2108</td>
+            <td class="col-asig" rowspan="13">Física I</td>
+            <td class="col-grupo" rowspan="13">CIV2-3</td>
+            <td class="subtotal lvl-0">(40%)Permanente</td>
+            <td class="col-nota subtotal">15.843</td>
+            <td class="col-fallas subtotal"></td>
+            <td class="col-def" rowspan="13">16</td>
+            <td class="col-tot-fall" rowspan="13">6</td>
+          </tr>
+          <tr>
+            <td class="lvl-1">(50%)Permanente 1</td>
+            <td class="col-nota">15.50</td>
+            <td class="col-fallas"></td>
+          </tr>
+          <tr>
+            <td class="lvl-2">(75%)Permanente Teórica 1</td>
+            <td class="col-nota">15.00</td>
+            <td class="col-fallas"></td>
+          </tr>
+          <tr>
+            <td class="lvl-2">(25%)Permanente Práctica 1</td>
+            <td class="col-nota">17.00</td>
+            <td class="col-fallas"></td>
+          </tr>
+          <tr>
+            <td class="lvl-1">(50%)Permanente 2</td>
+            <td class="col-nota">16.185</td>
+            <td class="col-fallas"></td>
+          </tr>
+          <tr>
+            <td class="lvl-2">(75%)Permanente Teórica 2</td>
+            <td class="col-nota">15.80</td>
+            <td class="col-fallas"></td>
+          </tr>
+          <tr>
+            <td class="lvl-2">(25%)Permanente Práctica 2</td>
+            <td class="col-nota">17.34</td>
+            <td class="col-fallas"></td>
+          </tr>
+          <tr>
+            <td class="subtotal lvl-0">(30%)Parcial</td>
+            <td class="col-nota subtotal">15.50</td>
+            <td class="col-fallas subtotal"></td>
+          </tr>
+          <tr>
+            <td class="lvl-1">(75%)Parcial Teórico</td>
+            <td class="col-nota">15.00</td>
+            <td class="col-fallas"></td>
+          </tr>
+          <tr>
+            <td class="lvl-1">(25%)Parcial Práctico</td>
+            <td class="col-nota">17.00</td>
+            <td class="col-fallas"></td>
+          </tr>
+          <tr>
+            <td class="subtotal lvl-0">(30%)Final</td>
+            <td class="col-nota subtotal">16.25</td>
+            <td class="col-fallas subtotal"></td>
+          </tr>
+          <tr>
+            <td class="lvl-1">(75%)Final Teórico</td>
+            <td class="col-nota">16.00</td>
+            <td class="col-fallas"></td>
+          </tr>
+          <tr>
+            <td class="lvl-1">(25%)Final Práctico</td>
+            <td class="col-nota">17.00</td>
+            <td class="col-fallas"></td>
+          </tr>
+
+          <!-- Curso 2: 2125 | Estadística y Probabilidades | TOT FALL: 8 -->
+          <tr>
+            <td class="col-cod" rowspan="5">2125</td>
+            <td class="col-asig" rowspan="5">Estadística y Probabilidades</td>
+            <td class="col-grupo" rowspan="5">CIV4-2</td>
+            <td class="subtotal lvl-0">(40%)Permanente</td>
+            <td class="col-nota subtotal">15.75</td>
+            <td class="col-fallas subtotal"></td>
+            <td class="col-def" rowspan="5">16</td>
+            <td class="col-tot-fall" rowspan="5">8</td>
+          </tr>
+          <tr>
+            <td class="lvl-1">(50%)Permanente 1</td>
+            <td class="col-nota">15.50</td>
+            <td class="col-fallas"></td>
+          </tr>
+          <tr>
+            <td class="lvl-1">(50%)Permanente 2</td>
+            <td class="col-nota">16.00</td>
+            <td class="col-fallas"></td>
+          </tr>
+          <tr>
+            <td class="subtotal lvl-0">(30%)Parcial</td>
+            <td class="col-nota subtotal">14.50</td>
+            <td class="col-fallas subtotal"></td>
+          </tr>
+          <tr>
+            <td class="subtotal lvl-0">(30%)Final</td>
+            <td class="col-nota subtotal">16.50</td>
+            <td class="col-fallas subtotal"></td>
+          </tr>
+
+          <!-- Curso 3: 2126 | Lógica y Gnoseología | TOT FALL: 6 -->
+          <tr>
+            <td class="col-cod" rowspan="5">2126</td>
+            <td class="col-asig" rowspan="5">Lógica y Gnoseología</td>
+            <td class="col-grupo" rowspan="5">CIV4-2</td>
+            <td class="subtotal lvl-0">(40%)Permanente</td>
+            <td class="col-nota subtotal">16.50</td>
+            <td class="col-fallas subtotal"></td>
+            <td class="col-def" rowspan="5">16</td>
+            <td class="col-tot-fall" rowspan="5">6</td>
+          </tr>
+          <tr>
+            <td class="lvl-1">(50%)Permanente 1</td>
+            <td class="col-nota">16.00</td>
+            <td class="col-fallas"></td>
+          </tr>
+          <tr>
+            <td class="lvl-1">(50%)Permanente 2</td>
+            <td class="col-nota">17.00</td>
+            <td class="col-fallas"></td>
+          </tr>
+          <tr>
+            <td class="subtotal lvl-0">(30%)Parcial</td>
+            <td class="col-nota subtotal">15.00</td>
+            <td class="col-fallas subtotal"></td>
+          </tr>
+          <tr>
+            <td class="subtotal lvl-0">(30%)Final</td>
+            <td class="col-nota subtotal">17.50</td>
+            <td class="col-fallas subtotal"></td>
+          </tr>
+
+          <!-- Curso 4: 2128 | Teología I | TOT FALL: 0 -->
+          <tr>
+            <td class="col-cod" rowspan="5">2128</td>
+            <td class="col-asig" rowspan="5">Teología I</td>
+            <td class="col-grupo" rowspan="5">IET6-1</td>
+            <td class="subtotal lvl-0">(40%)Permanente</td>
+            <td class="col-nota subtotal">17.25</td>
+            <td class="col-fallas subtotal"></td>
+            <td class="col-def" rowspan="5">17</td>
+            <td class="col-tot-fall" rowspan="5">0</td>
+          </tr>
+          <tr>
+            <td class="lvl-1">(50%)Permanente 1</td>
+            <td class="col-nota">17.00</td>
+            <td class="col-fallas"></td>
+          </tr>
+          <tr>
+            <td class="lvl-1">(50%)Permanente 2</td>
+            <td class="col-nota">17.50</td>
+            <td class="col-fallas"></td>
+          </tr>
+          <tr>
+            <td class="subtotal lvl-0">(30%)Parcial</td>
+            <td class="col-nota subtotal">16.00</td>
+            <td class="col-fallas subtotal"></td>
+          </tr>
+          <tr>
+            <td class="subtotal lvl-0">(30%)Final</td>
+            <td class="col-nota subtotal">18.00</td>
+            <td class="col-fallas subtotal"></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Nota de descargo de responsabilidad -->
+    <p class="footer-note">
+      NOTA: LA INFORMACIÓN PRESENTADA EN ESTA PÁGINA SOLO ES DE CONSULTA Y NO SE CONSIDERA UN DOCUMENTO OFICIAL
+    </p>
+  </div>
+</body>
+</html>
